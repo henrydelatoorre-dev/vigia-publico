@@ -1,0 +1,38 @@
+name: Vigía
+
+# Revisa cada hora las últimas corridas de dos workflows de otro repo del mismo dueño.
+# En modo "sombra" (por defecto) solo muestra qué haría. Para activarlo: variable MODO = activo.
+on:
+  schedule:
+    - cron: "35 * * * *"
+    - cron: "9 13-21 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      prueba_alerta:
+        description: "true = solo probar que la alarma llega (no dispara nada)"
+        required: false
+        default: "false"
+
+concurrency:
+  group: vigia
+  cancel-in-progress: false
+
+# Sin permisos extra: el token del repo solo puede leer este repo. El permiso para vigilar
+# el otro repo viene del secreto VIGIA_PAT (limitado a ese único repo).
+permissions:
+  contents: read
+
+jobs:
+  vigia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Revisar
+        env:
+          GH_TOKEN: ${{ secrets.VIGIA_PAT }}
+          MODO: ${{ vars.MODO || 'sombra' }}
+          PRUEBA_ALERTA: ${{ inputs.prueba_alerta }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python3 vigia.py

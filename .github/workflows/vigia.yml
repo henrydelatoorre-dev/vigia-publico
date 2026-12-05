@@ -4,8 +4,9 @@ name: Vigía
 # En modo "sombra" (por defecto) solo muestra qué haría. Para activarlo: variable MODO = activo.
 on:
   schedule:
-    - cron: "35 * * * *"
-    - cron: "9 13-21 * * 1-5"
+    # El cron de GitHub se salta muchos turnos (4-dic: 6 de ~60). En repo público los minutos
+    # son gratis, así que se programa cada 10 min para que al menos uno por hora se cumpla.
+    - cron: "4-59/10 * * * *"
   workflow_dispatch:
     inputs:
       prueba_alerta:

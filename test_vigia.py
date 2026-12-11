@@ -77,6 +77,13 @@ class Vigia(unittest.TestCase):
         r = vigia.revisar(AHORA, simular_alerta=True)
         self.assertEqual(r["despachar"], []); self.assertEqual(len(r["alertas"]), 1)
 
+    def test_disparo_usa_api_rest_con_ref(self):
+        llamadas = []
+        vigia.disparar(vigia.WF_CRIPTO, gh_fn=llamadas.append)
+        self.assertEqual(llamadas[0][:3], ["api", "-X", "POST"])
+        self.assertIn("/actions/workflows/paper.yml/dispatches", llamadas[0][3])
+        self.assertIn("ref=main", llamadas[0])
+
     def test_sesion_tipica(self):
         t = lambda *a: vigia.sesion_tipica(dt.datetime(*a, tzinfo=U))[0]
         self.assertFalse(t(2026, 12, 2, 14, 29)); self.assertTrue(t(2026, 12, 2, 14, 31))

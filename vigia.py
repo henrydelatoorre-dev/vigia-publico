@@ -47,6 +47,13 @@ def _fecha(s: str) -> dt.datetime:
     return dt.datetime.fromisoformat(s.replace("Z", "+00:00"))
 
 
+def disparar(workflow: str, gh_fn=gh) -> None:
+    """Dispara por la API REST. `gh workflow run` consulta la rama por defecto y el token,
+    que solo tiene permiso de Actions, no puede leerla: por eso se indica ref=main."""
+    gh_fn(["api", "-X", "POST", f"repos/{REPO}/actions/workflows/{workflow}/dispatches",
+           "-f", "ref=main"])
+
+
 def estado_workflow(workflow: str, ahora: dt.datetime, gh_fn=gh) -> dict:
     """Edad (min) de la última corrida EXITOSA y si hay una corrida viva ahora."""
     out = gh_fn(["run", "list", "-R", REPO, "-w", workflow, "-L", "15",
@@ -131,6 +138,10 @@ def main() -> int:
     ahora = dt.datetime.now(dt.timezone.utc)
     modo = os.environ.get("MODO", "sombra").strip().lower()
     simular = os.environ.get("PRUEBA_ALERTA", "").strip().lower() == "true"
+    if os.environ.get("PRUEBA_RESCATE", "").strip().lower() == "true":
+        disparar(WF_CRIPTO)
+        print(f"[vigia] PRUEBA: disparé {WF_CRIPTO}")
+        return 0
     res = revisar(ahora, simular_alerta=simular)
     print(f"[vigia] {ahora:%Y-%m-%d %H:%M} UTC · modo {modo}")
     for l in res["detalle"]:
@@ -139,7 +150,7 @@ def main() -> int:
     for w in res["despachar"]:
         if modo == "activo":
             try:
-                gh(["workflow", "run", w, "-R", REPO])
+                disparar(w)
                 print(f"[vigia] RESCATE: disparé {w}")
             except Exception as ex:
                 fallos.append(f"intenté disparar {w} y falló ({ex})")

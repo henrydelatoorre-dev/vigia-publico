@@ -13,6 +13,10 @@ on:
         description: "true = solo probar que la alarma llega (no dispara nada)"
         required: false
         default: "false"
+      prueba_rescate:
+        description: "true = disparar una vez el motor de cripto para comprobar el permiso"
+        required: false
+        default: "false"
 
 concurrency:
   group: vigia
@@ -34,6 +38,7 @@ jobs:
           GH_TOKEN: ${{ secrets.VIGIA_PAT }}
           MODO: ${{ vars.MODO || 'sombra' }}
           PRUEBA_ALERTA: ${{ inputs.prueba_alerta }}
+          PRUEBA_RESCATE: ${{ inputs.prueba_rescate }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python3 vigia.py
